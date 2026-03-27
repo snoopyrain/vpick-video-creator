@@ -1,7 +1,7 @@
 ---
 name: vpick-video-creator
-description: "Create AI-generated videos using VPick's canvas-based workflow. Use when the user says 'create a video', 'generate video', 'make a short film', 'AI video', 'video production', 'MultiShot video', 'combine videos', 'add voiceover', 'lip sync', or wants to generate, edit, or produce AI videos with models like Kling 3.0, Veo, Runway, Sora, or Grok."
-version: 1.0.0
+description: "All-in-one AI video production studio on a visual canvas. Generate videos (Kling 3.0, Veo 3.1, Sora 2, Runway, Grok, Midjourney Video), generate images (nano-banana, Midjourney, Grok, Seedream), add voiceover (ElevenLabs TTS), generate music (Suno), lip-sync faces (Kling AI Avatar), separate vocals (Demucs), change voices (ElevenLabs STS), combine clips with audio — all in one workflow. Use when the user says 'create a video', 'generate video', 'make a short film', 'AI video', 'video production', 'MultiShot', 'add voiceover', 'lip sync', 'generate music', 'combine videos', or wants end-to-end AI video creation."
+version: 1.0.1
 metadata:
   openclaw:
     emoji: "🎬"
@@ -13,7 +13,7 @@ metadata:
 
 # VPick Video Creator
 
-Create AI-generated videos using a canvas-based workflow with multiple generation models, MultiShot scenes, audio, and post-production. Powered by [VPick](https://vpick.10xboost.org).
+All-in-one AI video production studio — from image generation to video creation, voiceover, music, lip-sync, and final export — all on a visual canvas. Powered by [VPick](https://vpick.10xboost.org).
 
 ## Prerequisites
 
@@ -22,17 +22,52 @@ Create AI-generated videos using a canvas-based workflow with multiple generatio
 3. **Set** `VPICK_MCP_TOKEN` environment variable
 4. **Top up credits** if needed — video generation costs vary by model and duration
 
-## Available Video Models
+## Supported Models
 
-| Model | Duration | Sound | Cost | Best For |
-|-------|----------|-------|------|----------|
-| **Kling 3.0 Standard** | 3-10s | Yes | ~$0.30/sec | MultiShot scenes, character consistency |
-| **Kling 3.0 Professional** | 3-10s | Yes | ~$0.405/sec | Higher quality MultiShot |
-| **Veo 3.1 Fast** | 8s fixed | Yes | $0.90/video | Quick high-quality clips |
-| **Sora 2** | 10-15s | Yes | $0.525-$0.60 | Creative, artistic videos |
-| **Runway 720p/1080p** | 5-10s | No | $0.18-$0.45 | Fast iteration, no audio needed |
-| **Grok Imagine** | 6-15s | Yes | $0.15-$0.60 | Budget-friendly with audio |
-| **Midjourney Video** | 5s | No | $0.90 | Stylized, artistic clips |
+### Video Generation Models
+
+| Model | Duration | Sound | Cost | MultiShot | Best For |
+|-------|----------|-------|------|-----------|----------|
+| **Kling 3.0 Standard** | 3-10s | Yes | ~$0.30/sec | Yes | MultiShot scenes, character consistency |
+| **Kling 3.0 Professional** | 3-10s | Yes | ~$0.405/sec | Yes | Higher quality MultiShot |
+| **Veo 3.1 Fast** | 8s fixed | Yes | $0.90/video | No | Quick high-quality clips |
+| **Sora 2** | 10-15s | Yes | $0.525-$0.60 | No | Creative, artistic videos |
+| **Runway 720p/1080p** | 5-10s | No | $0.18-$0.45 | No | Fast iteration |
+| **Grok Imagine** | 6-15s | Yes | $0.15-$0.60 | No | Budget-friendly with audio |
+| **Midjourney Video** | 5s | No | $0.90 | No | Stylized, artistic clips |
+
+### Image Generation Models (for references, storyboards, thumbnails)
+
+| Model | Cost | Output | Best For |
+|-------|------|--------|----------|
+| **nano-banana-2** | $0.16/image | 1 image | Default, fast, multi-reference |
+| **Midjourney** (relaxed/fast/turbo) | $0.045-$0.24/grid | 4 images | Artistic, stylized |
+| **Grok Imagine** | $0.06/call | 6 images | Bulk, budget |
+| **Seedream 5.0** (Lite/HD) | $0.0825/image | 1 image (2K-3K) | High resolution |
+
+### Audio & Voice Models
+
+| Model | Type | Cost | Features |
+|-------|------|------|----------|
+| **ElevenLabs V3** | Text-to-Speech | $0.21/1000 chars | 29+ voices, multi-language, stability control |
+| **Suno V4.5** | Music Generation | $0.10/song | Custom style, instrumental toggle, vocal gender |
+| **Kling AI Avatar** | Lip Sync | $0.12/sec | Face animation from image + audio |
+| **Demucs** | Vocal Separation | $0.30/call | Isolate vocals/accompaniment from audio |
+| **ElevenLabs STS v2** | Voice Changer | Free (user API key) | Speech-to-speech, noise removal |
+
+## Production Pipeline Overview
+
+VPick covers the **entire video production workflow** in one place:
+
+```
+Image Gen → Video Gen → Voiceover/Music → Lip Sync → Vocal/Voice Edit → Combine & Export
+```
+
+1. **Pre-production**: Generate character designs, environments, storyboard frames
+2. **Video generation**: Single shot or MultiShot with character consistency
+3. **Audio production**: Voiceover (ElevenLabs TTS), music (Suno), vocal separation (Demucs), voice changing
+4. **Lip sync**: Animate a face image to speak with generated audio (Kling AI Avatar)
+5. **Post-production**: Combine video clips, mix audio tracks, export final video
 
 ## Core Workflow
 
@@ -104,37 +139,96 @@ run_video_generator(
 - Max 5 shots per group
 - Sound is forced ON in MultiShot mode
 
-### Step 4: Add Audio (Optional)
+### Step 4: Audio Production
 
-**Voiceover (Text-to-Speech):**
+Audio is a core part of video production. VPick supports 5 audio tools:
+
+#### 4a. Voiceover — ElevenLabs Text-to-Speech
+
+Generate natural narration or dialogue from text. 29+ built-in voices, multi-language support.
+
 ```
 add_node(type: "audio-generator", name: "Narration")
-run_audio_generator(nodeId: "<audio_node>", prompt: "The samurai stood alone in the rain.", model: "elevenlabs", voiceId: "<voice_id>")
+run_audio_generator(
+  nodeId: "<audio_node>",
+  prompt: "The samurai stood alone in the rain, waiting for dawn.",
+  model: "elevenlabs",
+  voiceId: "<voice_id>",
+  stability: 0.5
+)
 ```
 
-**Music:**
+You can connect a Text node as input:
+```
+connect_nodes(sourceId: "<text_node>", targetId: "<audio_node>", sourceHandle: "text-out", targetHandle: "text-in")
+```
+
+#### 4b. Music Generation — Suno
+
+Create original background music, theme songs, or jingles.
+
 ```
 add_node(type: "music-generator", name: "BGM")
-run_music_generator(nodeId: "<music_node>", prompt: "epic cinematic orchestral, tension building", model: "suno", instrumental: true)
+run_music_generator(
+  nodeId: "<music_node>",
+  prompt: "epic cinematic orchestral, tension building, dark atmosphere",
+  model: "suno",
+  instrumental: true,
+  style: "cinematic orchestral"
+)
 ```
 
-**Lip Sync (Face Animation):**
+Set `instrumental: false` to include AI-generated vocals with lyrics from the prompt.
+
+#### 4c. Lip Sync — Kling AI Avatar
+
+Animate a character's face to speak with any audio. Turns a still image into a talking head video.
+
 ```
-add_node(type: "lipsync-generator", name: "Talking Head")
+add_node(type: "lipsync-generator", name: "Talking Character")
 connect_nodes(sourceId: "<face_image>", targetId: "<lipsync_node>", sourceHandle: "image-out", targetHandle: "image-in")
 connect_nodes(sourceId: "<audio_node>", targetId: "<lipsync_node>", sourceHandle: "audio-out", targetHandle: "audio-in")
 run_lipsync_generator(nodeId: "<lipsync_node>")
 ```
 
-**Vocal Separation (Extract vocals from existing audio):**
+Cost: ~$0.12/sec. Great for dialogue scenes, explainer videos, or virtual presenters.
+
+#### 4d. Vocal Separation — Demucs
+
+Isolate vocals from background music in any audio/video file. Outputs: vocals track, accompaniment track, and original.
+
 ```
+add_node(type: "vocal-separator", name: "Separate Audio")
+connect_nodes(sourceId: "<video_or_audio>", targetId: "<separator_node>", ...)
 run_vocal_separator(nodeId: "<separator_node>")
 ```
 
-**Voice Changer:**
+Use cases: Extract dialogue from a scene, remove background music, remix audio.
+
+#### 4e. Voice Changer — ElevenLabs Speech-to-Speech
+
+Transform any voice recording into a different voice while preserving speech patterns and emotion.
+
 ```
-run_voice_changer(nodeId: "<voice_changer_node>", voiceId: "<target_voice_id>")
+add_node(type: "voice-changer", name: "New Voice")
+connect_nodes(sourceId: "<original_audio>", targetId: "<voice_changer_node>", sourceHandle: "audio-out", targetHandle: "audio-in")
+run_voice_changer(nodeId: "<voice_changer_node>", voiceId: "<target_voice_id>", removeBackgroundNoise: true)
 ```
+
+Requires user's own ElevenLabs API key (free, no credit charge).
+
+#### 4f. Audio Mixing
+
+Combine multiple audio tracks (e.g., voiceover + BGM) into one:
+
+```
+add_node(type: "audio-combine", name: "Mixed Audio")
+connect_nodes(sourceId: "<voiceover>", targetId: "<mix_node>", sourceHandle: "audio-out", targetHandle: "audio-in")
+connect_nodes(sourceId: "<bgm>", targetId: "<mix_node>", sourceHandle: "audio-out", targetHandle: "audio-in")
+run_audio_combine(nodeId: "<mix_node>")
+```
+
+Supports up to 10 audio inputs.
 
 ### Step 5: Combine & Export
 
