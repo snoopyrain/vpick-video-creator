@@ -1,0 +1,200 @@
+---
+name: vpick-video-creator
+description: "Create AI-generated videos using VPick's canvas-based workflow. Use when the user says 'create a video', 'generate video', 'make a short film', 'AI video', 'video production', 'MultiShot video', 'combine videos', 'add voiceover', 'lip sync', or wants to generate, edit, or produce AI videos with models like Kling 3.0, Veo, Runway, Sora, or Grok."
+version: 1.0.0
+metadata:
+  openclaw:
+    emoji: "🎬"
+    requires:
+      env:
+        - VPICK_MCP_TOKEN
+    primaryEnv: VPICK_MCP_TOKEN
+---
+
+# VPick Video Creator
+
+Create AI-generated videos using a canvas-based workflow with multiple generation models, MultiShot scenes, audio, and post-production. Powered by [VPick](https://vpick.10xboost.org).
+
+## Prerequisites
+
+1. **Sign up** at [vpick.10xboost.org](https://vpick.10xboost.org) (Google OAuth — new users get $1 free credit)
+2. **Get MCP token** from VPick settings for remote MCP access
+3. **Set** `VPICK_MCP_TOKEN` environment variable
+4. **Top up credits** if needed — video generation costs vary by model and duration
+
+## Available Video Models
+
+| Model | Duration | Sound | Cost | Best For |
+|-------|----------|-------|------|----------|
+| **Kling 3.0 Standard** | 3-10s | Yes | ~$0.30/sec | MultiShot scenes, character consistency |
+| **Kling 3.0 Professional** | 3-10s | Yes | ~$0.405/sec | Higher quality MultiShot |
+| **Veo 3.1 Fast** | 8s fixed | Yes | $0.90/video | Quick high-quality clips |
+| **Sora 2** | 10-15s | Yes | $0.525-$0.60 | Creative, artistic videos |
+| **Runway 720p/1080p** | 5-10s | No | $0.18-$0.45 | Fast iteration, no audio needed |
+| **Grok Imagine** | 6-15s | Yes | $0.15-$0.60 | Budget-friendly with audio |
+| **Midjourney Video** | 5s | No | $0.90 | Stylized, artistic clips |
+
+## Core Workflow
+
+### Step 1: Set Up the Canvas
+
+Start by understanding the user's project:
+- Call `get_canvas` to see the current state
+- Call `list_projects` to check existing projects
+- Use `create_project` if starting fresh
+
+### Step 2: Prepare Assets
+
+Create input nodes on the canvas:
+
+**Text prompts:**
+```
+add_node(type: "text", name: "Scene 1 Prompt", data: { content: "A samurai walking through rain, cinematic lighting" })
+```
+
+**Reference images (for start/end frames or character consistency):**
+```
+upload_image(url: "https://example.com/character.jpg")
+```
+
+**Generate images first if needed:**
+```
+run_image_generator(nodeId: "<image_node_id>", prompt: "samurai portrait, white background", model: "nano-banana-2")
+```
+
+### Step 3: Generate Video
+
+#### Simple Video (Single Shot)
+```
+add_node(type: "video-generator", name: "Scene 1")
+connect_nodes(sourceId: "<prompt_node>", targetId: "<video_node>", sourceHandle: "text-out", targetHandle: "prompt-in")
+connect_nodes(sourceId: "<image_node>", targetId: "<video_node>", sourceHandle: "image-out", targetHandle: "start-image-in")
+run_video_generator(nodeId: "<video_node>", model: "kling-3.0", duration: 5, sound: true)
+```
+
+#### MultiShot Video (Multiple Connected Shots — Kling 3.0 Only)
+
+MultiShot generates 3-15 seconds of video with multiple camera angles and character consistency in a single API call.
+
+```
+run_video_generator(
+  nodeId: "<video_node>",
+  model: "kling-3.0",
+  multiShot: true,
+  multiPrompt: [
+    { "prompt": "@character walks into frame, wide shot", "duration": 4 },
+    { "prompt": "@character looks at camera, medium close-up", "duration": 3 },
+    { "prompt": "@character turns away, slow dolly out", "duration": 3 }
+  ],
+  elements: [
+    {
+      "name": "character",
+      "description": "Main protagonist, male samurai",
+      "imageUrls": ["https://.../char-front.jpg", "https://.../char-side.jpg"]
+    }
+  ],
+  sound: true
+)
+```
+
+**MultiShot Rules:**
+- Minimum 2 reference images per element (white background, isolated figure)
+- Element `name` must **exactly match** `@name` in prompts (case-sensitive)
+- Total duration: 3-15 seconds
+- Max 5 shots per group
+- Sound is forced ON in MultiShot mode
+
+### Step 4: Add Audio (Optional)
+
+**Voiceover (Text-to-Speech):**
+```
+add_node(type: "audio-generator", name: "Narration")
+run_audio_generator(nodeId: "<audio_node>", prompt: "The samurai stood alone in the rain.", model: "elevenlabs", voiceId: "<voice_id>")
+```
+
+**Music:**
+```
+add_node(type: "music-generator", name: "BGM")
+run_music_generator(nodeId: "<music_node>", prompt: "epic cinematic orchestral, tension building", model: "suno", instrumental: true)
+```
+
+**Lip Sync (Face Animation):**
+```
+add_node(type: "lipsync-generator", name: "Talking Head")
+connect_nodes(sourceId: "<face_image>", targetId: "<lipsync_node>", sourceHandle: "image-out", targetHandle: "image-in")
+connect_nodes(sourceId: "<audio_node>", targetId: "<lipsync_node>", sourceHandle: "audio-out", targetHandle: "audio-in")
+run_lipsync_generator(nodeId: "<lipsync_node>")
+```
+
+**Vocal Separation (Extract vocals from existing audio):**
+```
+run_vocal_separator(nodeId: "<separator_node>")
+```
+
+**Voice Changer:**
+```
+run_voice_changer(nodeId: "<voice_changer_node>", voiceId: "<target_voice_id>")
+```
+
+### Step 5: Combine & Export
+
+**Combine multiple video clips:**
+```
+add_node(type: "combine", name: "Final Video")
+connect_nodes(sourceId: "<video_1>", targetId: "<combine_node>", sourceHandle: "video-out", targetHandle: "videos-in")
+connect_nodes(sourceId: "<video_2>", targetId: "<combine_node>", sourceHandle: "video-out", targetHandle: "videos-in")
+connect_nodes(sourceId: "<bgm_node>", targetId: "<combine_node>", sourceHandle: "audio-out", targetHandle: "audio-in")
+run_combine(nodeId: "<combine_node>")
+```
+
+**Mix audio tracks:**
+```
+run_audio_combine(nodeId: "<audio_combine_node>")
+```
+
+### Step 6: Organize Canvas
+
+Keep the canvas clean:
+```
+auto_layout(nodeIds: ["<id1>", "<id2>", ...], direction: "horizontal", spacing: 200)
+create_group(nodeIds: ["<id1>", "<id2>", ...], overrides: { label: "Scene 1", color: "#4A90D9" })
+```
+
+## Workflows (Automated Pipelines)
+
+For repeatable processes, create workflows:
+```
+create_workflow(nodes: [...], edges: [...])
+run_workflow(workflowId: "<id>")
+```
+
+## Checking Results
+
+- `list_nodes` — See all nodes with their generation status and output URLs
+- `get_node(id)` — Get specific node details including generated video/audio URLs
+- `list_generated_files(limit: 10)` — Recent generation history
+- `get_generation_stats` — Usage breakdown by model and cost
+
+## Tips
+
+- **Start with image generation** to create reference images for characters/environments before video
+- **Use MultiShot** for scenes with character consistency — it's the most powerful feature
+- **White background** reference images work best for Elements
+- **Check credits** before large generations — use `get_generation_stats` to see spending
+- **Element name mismatch** is the most common bug — always verify `@name` matches exactly
+- **Aspect ratio** is set once and affects all generations — confirm with user first (16:9, 9:16, 1:1)
+
+## Error Handling
+
+| Error | Solution |
+|-------|----------|
+| Generation timeout | Auto-retries up to 2 times; check node status with `get_node` |
+| Insufficient credits | Prompt user to top up at vpick.10xboost.org |
+| Element name mismatch | Verify `@name` in prompts matches element `name` exactly |
+| Invalid media format | Videos: MP4 recommended; Images: JPG/PNG |
+| Node not found | Use `list_nodes` to get current node IDs |
+
+## Documentation
+
+- VPick App: [vpick.10xboost.org](https://vpick.10xboost.org)
+- Available models: Call `list_models` tool for current pricing and capabilities
