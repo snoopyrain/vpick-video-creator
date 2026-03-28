@@ -1,5 +1,5 @@
 ---
-name: vpick-video-creator
+name: vpick-ai-video-creator
 description: "All-in-one AI video production studio on a visual canvas. Generate videos (Kling 3.0, Veo 3.1, Sora 2, Runway, Grok, Midjourney Video), generate images (nano-banana, Midjourney, Grok, Seedream), add voiceover (ElevenLabs TTS), generate music (Suno), lip-sync faces (Kling AI Avatar), separate vocals (Demucs), change voices (ElevenLabs STS), combine clips with audio — all in one workflow. Use when the user says 'create a video', 'generate video', 'make a short film', 'AI video', 'video production', 'MultiShot', 'add voiceover', 'lip sync', 'generate music', 'combine videos', or wants end-to-end AI video creation."
 version: 1.0.1
 metadata:
@@ -14,11 +14,14 @@ All-in-one AI video production studio — from image generation to video creatio
 
 ## Security & Data Handling
 
-- **Authentication**: Your MCP link contains an embedded token — no separate API keys or credentials are needed or sent. Treat your MCP link like a password.
+- **MCP link is a credential**: Your MCP config contains an embedded authentication token in the URL (`https://vpick.10xboost.org/mcp/t/xxxxx...`). Treat it like a password — do not share it publicly.
+- **Token scope**: The embedded token grants **generation access** to your VPick account. It can create/manage canvas nodes, trigger video/image/audio generations, upload media, and export results. It cannot access your social media accounts or any services outside VPick.
+- **Token storage**: The token is stored server-side in VPick's database (Google Cloud, us-central1). It is never written to your local filesystem. You can regenerate it anytime at [vpick.10xboost.org/settings](https://vpick.10xboost.org/settings).
 - **Data flow**: All generation requests go through VPick's server (`vpick.10xboost.org` on Google Cloud). VPick routes requests to third-party AI model providers (Kling, Veo, Runway, Sora, ElevenLabs, Suno) on your behalf. Your prompts and uploaded media are sent to these providers for processing.
 - **Storage**: Generated files are stored in Google Cloud Storage under your VPick account. Uploaded images/videos are used only for generation and stored in your project.
-- **No local credentials**: This skill does not require any local API keys, environment variables, or secrets. All auth is embedded in the MCP link.
+- **No local credentials**: No local API keys, environment variables, or secrets are needed. All auth is embedded in the MCP link.
 - **Billing**: Generation costs are charged to your VPick credit balance, not directly to any third-party service.
+- **Third-party service**: This skill relies on [VPick](https://vpick.10xboost.org), a cloud AI video production platform. Documentation: [vpick-doc.10xboost.org](https://vpick-doc.10xboost.org). Source code: [github.com/snoopyrain](https://github.com/snoopyrain).
 
 ## Prerequisites
 
